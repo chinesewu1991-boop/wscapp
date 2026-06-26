@@ -325,6 +325,79 @@ nav button:hover {
   background: linear-gradient(180deg, #2fd2ea, #0a7d99);
 }
 
+.flow-panel {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  gap: 18px;
+  align-items: stretch;
+}
+
+.flow-summary {
+  display: grid;
+  gap: 10px;
+}
+
+.flow-summary div {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  background: var(--surface-soft);
+}
+
+.flow-summary span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.flow-summary strong {
+  display: block;
+  margin-top: 4px;
+  font-size: 24px;
+}
+
+.flow-chart {
+  min-height: 160px;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+
+.flow-hour {
+  min-width: 0;
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+}
+
+.flow-bars {
+  height: 128px;
+  width: 34px;
+  display: flex;
+  gap: 4px;
+  align-items: end;
+}
+
+.flow-bars span {
+  flex: 1;
+  min-height: 6px;
+  border-radius: 5px 5px 0 0;
+}
+
+.flow-bars .enter {
+  background: linear-gradient(180deg, #2fd2ea, #0d8aa7);
+}
+
+.flow-bars .leave {
+  background: linear-gradient(180deg, #ffb34d, #d67814);
+}
+
+.flow-hour small {
+  color: var(--muted);
+  font-size: 12px;
+}
+
 .ranking {
   display: grid;
   gap: 12px;
@@ -685,6 +758,14 @@ tr:last-child td {
   .settings-grid,
   .report-board {
     grid-template-columns: 1fr;
+  }
+
+  .flow-panel {
+    grid-template-columns: 1fr;
+  }
+
+  .flow-chart {
+    gap: 9px;
   }
 
   .event-row {

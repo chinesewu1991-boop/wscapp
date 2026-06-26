@@ -47,32 +47,83 @@ const stores = [
 ];
 
 const employees = [
-  { name: '赵一鸣', store: '吴江吾悦店', role: '值班店长', shifts: 22, score: 97, events: 0 },
-  { name: '钱雨', store: '昆山花桥店', role: '前台', shifts: 20, score: 94, events: 1 },
-  { name: '孙浩', store: '合肥包河店', role: '网管', shifts: 21, score: 88, events: 3 },
-  { name: '李梦', store: '南京新街口店', role: '店员', shifts: 19, score: 92, events: 1 },
-  { name: '周宁', store: '无锡滨湖店', role: '夜班', shifts: 18, score: 84, events: 4 }
+  { id: 1, storeId: 1, name: '赵一鸣', jobTitle: '值班店长', employeeNo: 'JL-WJ-0018', photoUrl: '/employees/zhao-yiming.jpg', uniformPhotoUrl: '/uniforms/store-manager.jpg', shiftName: '早班', status: 'active' },
+  { id: 2, storeId: 2, name: '钱雨', jobTitle: '前台', employeeNo: 'JL-KS-0032', photoUrl: '/employees/qian-yu.jpg', uniformPhotoUrl: '/uniforms/front-desk.jpg', shiftName: '中班', status: 'active' },
+  { id: 3, storeId: 3, name: '孙浩', jobTitle: '网管', employeeNo: 'JL-HF-0027', photoUrl: '/employees/sun-hao.jpg', uniformPhotoUrl: '/uniforms/technician.jpg', shiftName: '晚班', status: 'active' },
+  { id: 4, storeId: 4, name: '李梦', jobTitle: '店员', employeeNo: 'JL-NJ-0041', photoUrl: '/employees/li-meng.jpg', uniformPhotoUrl: '/uniforms/staff.jpg', shiftName: '中班', status: 'leave' },
+  { id: 5, storeId: 5, name: '周宁', jobTitle: '夜班', employeeNo: 'JL-WX-0022', photoUrl: '/employees/zhou-ning.jpg', uniformPhotoUrl: '/uniforms/night-shift.jpg', shiftName: '夜班', status: 'inactive' }
 ];
 
 const cameras = [
-  { id: 'CAM-01', area: '前台收银区', store: '吴江吾悦店', online: true, ai: '已启用', risk: '低' },
-  { id: 'CAM-02', area: '大厅A区', store: '吴江吾悦店', online: true, ai: '已启用', risk: '低' },
-  { id: 'CAM-09', area: '包间走廊', store: '合肥包河店', online: true, ai: '已启用', risk: '中' },
-  { id: 'CAM-14', area: '后仓', store: '无锡滨湖店', online: false, ai: '暂停', risk: '高' }
+  { id: 1, storeId: 1, name: 'CAM-01', rtspUrl: 'rtsp://camera.local/wujiang/front-desk', cameraType: '枪机', areaName: '前台收银区', status: 'online' },
+  { id: 2, storeId: 1, name: 'CAM-02', rtspUrl: 'rtsp://camera.local/wujiang/hall-a', cameraType: '半球', areaName: '大厅A区', status: 'online' },
+  { id: 3, storeId: 3, name: 'CAM-09', rtspUrl: 'rtsp://camera.local/hefei/corridor', cameraType: '半球', areaName: '包间走廊', status: 'online' },
+  { id: 4, storeId: 5, name: 'CAM-14', rtspUrl: 'rtsp://camera.local/wuxi/storage', cameraType: '枪机', areaName: '后仓', status: 'offline' }
 ];
 
+const getStoreName = (storeId) => stores.find((store) => store.id === storeId)?.name ?? '未绑定门店';
+const getCameraName = (cameraId) => cameras.find((camera) => camera.id === cameraId)?.name ?? '未绑定摄像头';
+const getEmployeeName = (employeeId) => employees.find((employee) => employee.id === employeeId)?.name ?? '未绑定员工';
+
 const eventsSeed = [
-  { id: 'EV-260625-018', time: '21:42', store: '无锡滨湖店', type: '离岗超时', level: '高', owner: '周宁', state: '待处理' },
-  { id: 'EV-260625-017', time: '21:18', store: '合肥包河店', type: '收银区无人值守', level: '中', owner: '孙浩', state: '复核中' },
-  { id: 'EV-260625-016', time: '20:56', store: '昆山花桥店', type: '未佩戴工牌', level: '低', owner: '钱雨', state: '已通知' },
-  { id: 'EV-260625-015', time: '20:21', store: '南京新街口店', type: '设备遮挡', level: '中', owner: '李梦', state: '已处理' }
+  { id: 1, storeId: 5, cameraId: 4, employeeId: 5, eventType: '离岗超时', eventLevel: 'high', description: '夜班员工离开前台超过180秒，收银区无人值守。', imageUrl: '/abnormal-events/ev-001.jpg', videoUrl: '/abnormal-events/ev-001.mp4', status: 'pending', rectifyNote: '', occurredAt: '2026-06-25 21:42' },
+  { id: 2, storeId: 3, cameraId: 3, employeeId: 3, eventType: '收银区无人值守', eventLevel: 'medium', description: '晚高峰时段收银区连续90秒未检测到员工。', imageUrl: '/abnormal-events/ev-002.jpg', videoUrl: '/abnormal-events/ev-002.mp4', status: 'reviewing', rectifyNote: '已通知店长复核班次安排。', occurredAt: '2026-06-25 21:18' },
+  { id: 3, storeId: 2, cameraId: 2, employeeId: 2, eventType: '未佩戴工牌', eventLevel: 'low', description: '前台员工识别到工服合规，但工牌缺失。', imageUrl: '/abnormal-events/ev-003.jpg', videoUrl: '/abnormal-events/ev-003.mp4', status: 'notified', rectifyNote: '系统已推送企业微信提醒。', occurredAt: '2026-06-25 20:56' },
+  { id: 4, storeId: 4, cameraId: 2, employeeId: 4, eventType: '设备遮挡', eventLevel: 'medium', description: '大厅摄像头画面局部遮挡，影响AI巡检覆盖。', imageUrl: '/abnormal-events/ev-004.jpg', videoUrl: '/abnormal-events/ev-004.mp4', status: 'resolved', rectifyNote: '店员已移开遮挡物并恢复画面。', occurredAt: '2026-06-25 20:21' }
 ];
+
+const eventLevelText = {
+  high: '高',
+  medium: '中',
+  low: '低'
+};
+
+const eventStatusText = {
+  pending: '待处理',
+  reviewing: '复核中',
+  notified: '已通知',
+  resolved: '已处理'
+};
+
+const getEventLevelTone = (level) => level === 'high' ? 'danger' : level === 'medium' ? 'warn' : 'neutral';
+const getEventStatusTone = (status) => status === 'resolved' ? 'good' : 'warn';
+const getEventTime = (occurredAt) => occurredAt.slice(11, 16);
 
 const inspectionRecords = [
   { batch: 'AI-20260625-2200', range: '21:00-22:00', stores: 27, cameras: 398, hit: 8, accuracy: '96.8%' },
   { batch: 'AI-20260625-2100', range: '20:00-21:00', stores: 27, cameras: 398, hit: 11, accuracy: '95.9%' },
   { batch: 'AI-20260625-2000', range: '19:00-20:00', stores: 27, cameras: 398, hit: 6, accuracy: '97.2%' },
   { batch: 'AI-20260625-1900', range: '18:00-19:00', stores: 27, cameras: 398, hit: 14, accuracy: '94.6%' }
+];
+
+const customerFlow = [
+  { id: 1, storeId: 1, cameraId: 1, statDate: '2026-06-25', hour: 16, enterCount: 46, leaveCount: 31 },
+  { id: 2, storeId: 1, cameraId: 1, statDate: '2026-06-25', hour: 17, enterCount: 63, leaveCount: 42 },
+  { id: 3, storeId: 1, cameraId: 1, statDate: '2026-06-25', hour: 18, enterCount: 88, leaveCount: 57 },
+  { id: 4, storeId: 1, cameraId: 1, statDate: '2026-06-25', hour: 19, enterCount: 112, leaveCount: 76 },
+  { id: 5, storeId: 1, cameraId: 1, statDate: '2026-06-25', hour: 20, enterCount: 135, leaveCount: 91 },
+  { id: 6, storeId: 1, cameraId: 1, statDate: '2026-06-25', hour: 21, enterCount: 121, leaveCount: 104 }
+];
+
+const welcomeSpeechLogs = [
+  { id: 1, storeId: 1, cameraId: 1, speechText: '欢迎光临杰拉电竞，请问几位上机？', matchedKeyword: '欢迎光临', confidence: 98.6, occurredAt: '2026-06-25 21:36' },
+  { id: 2, storeId: 2, cameraId: 2, speechText: '您好，会员请出示手机号。', matchedKeyword: '您好', confidence: 94.2, occurredAt: '2026-06-25 21:22' },
+  { id: 3, storeId: 3, cameraId: 3, speechText: '欢迎光临，包间现在还有空位。', matchedKeyword: '欢迎光临', confidence: 96.4, occurredAt: '2026-06-25 20:58' },
+  { id: 4, storeId: 5, cameraId: 4, speechText: '稍等一下，我帮您查看机器。', matchedKeyword: '稍等', confidence: 88.9, occurredAt: '2026-06-25 20:44' }
+];
+
+const uniformCheckLogs = [
+  { id: 1, storeId: 1, cameraId: 1, employeeId: 1, isUniform: true, isBadge: true, confidence: 97.8, imageUrl: '/uniform-checks/uc-001.jpg', occurredAt: '2026-06-25 21:40' },
+  { id: 2, storeId: 2, cameraId: 2, employeeId: 2, isUniform: true, isBadge: false, confidence: 91.3, imageUrl: '/uniform-checks/uc-002.jpg', occurredAt: '2026-06-25 21:17' },
+  { id: 3, storeId: 3, cameraId: 3, employeeId: 3, isUniform: false, isBadge: true, confidence: 89.6, imageUrl: '/uniform-checks/uc-003.jpg', occurredAt: '2026-06-25 20:52' },
+  { id: 4, storeId: 5, cameraId: 4, employeeId: 5, isUniform: false, isBadge: false, confidence: 86.4, imageUrl: '/uniform-checks/uc-004.jpg', occurredAt: '2026-06-25 20:35' }
+];
+
+const dailyReports = [
+  { id: 1, storeId: 1, reportDate: '2026-06-25', totalScore: 96, customerCount: 565, welcomeCount: 148, welcomeRate: 94.8, uniformRate: 97.5, abnormalCount: 1, reportContent: '晚高峰客流稳定，欢迎语执行良好，建议继续保持前台双人值守。' },
+  { id: 2, storeId: 2, reportDate: '2026-06-25', totalScore: 92, customerCount: 438, welcomeCount: 112, welcomeRate: 91.3, uniformRate: 90.6, abnormalCount: 2, reportContent: '工牌佩戴存在漏检，已通知店长在班前会复盘员工仪容规范。' },
+  { id: 3, storeId: 3, reportDate: '2026-06-25', totalScore: 88, customerCount: 621, welcomeCount: 136, welcomeRate: 87.9, uniformRate: 86.2, abnormalCount: 3, reportContent: '收银区无人值守次数偏高，建议优化晚班排班和巡场节奏。' },
+  { id: 4, storeId: 5, reportDate: '2026-06-25', totalScore: 82, customerCount: 392, welcomeCount: 82, welcomeRate: 79.5, uniformRate: 76.8, abnormalCount: 5, reportContent: '夜班规范波动明显，需补充现场督导并跟进摄像头离线问题。' }
 ];
 
 function Badge({ tone = 'neutral', children }) {
@@ -102,8 +153,40 @@ function Sparkline() {
   );
 }
 
+function CustomerFlowChart() {
+  const maxCount = Math.max(...customerFlow.flatMap((item) => [item.enterCount, item.leaveCount]));
+  const totalEnter = customerFlow.reduce((sum, item) => sum + item.enterCount, 0);
+  const totalLeave = customerFlow.reduce((sum, item) => sum + item.leaveCount, 0);
+
+  return (
+    <div className="flow-panel">
+      <div className="flow-summary">
+        <div>
+          <span>今日进店</span>
+          <strong>{totalEnter}</strong>
+        </div>
+        <div>
+          <span>今日离店</span>
+          <strong>{totalLeave}</strong>
+        </div>
+      </div>
+      <div className="flow-chart" aria-label="每小时客流统计">
+        {customerFlow.map((item) => (
+          <div className="flow-hour" key={item.id}>
+            <div className="flow-bars">
+              <span className="enter" style={{ height: `${(item.enterCount / maxCount) * 100}%` }} />
+              <span className="leave" style={{ height: `${(item.leaveCount / maxCount) * 100}%` }} />
+            </div>
+            <small>{item.hour}:00</small>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function Dashboard({ events, onResolve }) {
-  const urgent = events.find((event) => event.state !== '已处理') ?? events[0];
+  const urgent = events.find((event) => event.status !== 'resolved') ?? events[0];
 
   return (
     <div className="dashboard-grid">
@@ -112,7 +195,7 @@ function Dashboard({ events, onResolve }) {
           {[
             ['今日巡检门店', '27', '+3', Gauge],
             ['在线摄像头', '385/398', '96.7%', Wifi],
-            ['异常待处理', events.filter((event) => event.state !== '已处理').length, '高优先', AlertTriangle],
+            ['异常待处理', events.filter((event) => event.status !== 'resolved').length, '高优先', AlertTriangle],
             ['员工规范率', '93.8%', '+2.1%', CheckCircle2]
           ].map(([label, value, meta, Icon]) => (
             <div className="kpi" key={label}>
@@ -143,7 +226,7 @@ function Dashboard({ events, onResolve }) {
               {stores.map((store, index) => (
                 <div className="rank-row" key={store.name}>
                   <b>{index + 1}</b>
-              <span>{store.name}</span>
+                  <span>{store.name}</span>
                   <meter min="0" max="100" value={store.compliance} />
                   <strong>{store.compliance}%</strong>
                 </div>
@@ -152,18 +235,52 @@ function Dashboard({ events, onResolve }) {
           </Panel>
         </div>
 
+        <Panel title="客流统计" action={<Badge tone="neutral">进店 / 离店</Badge>}>
+          <CustomerFlowChart />
+        </Panel>
+
+        <Panel title="欢迎语识别">
+          <DataTable
+            columns={['时间', '门店', '摄像头', '命中关键词', '置信度', '识别文本']}
+            rows={welcomeSpeechLogs.map((log) => [
+              log.occurredAt,
+              getStoreName(log.storeId),
+              getCameraName(log.cameraId),
+              log.matchedKeyword,
+              `${log.confidence.toFixed(2)}%`,
+              log.speechText
+            ])}
+          />
+        </Panel>
+
+        <Panel title="工服工牌检查">
+          <DataTable
+            columns={['时间', '门店', '摄像头', '员工', '工服', '工牌', '置信度', '截图']}
+            rows={uniformCheckLogs.map((log) => [
+              log.occurredAt,
+              getStoreName(log.storeId),
+              getCameraName(log.cameraId),
+              getEmployeeName(log.employeeId),
+              <Badge tone={log.isUniform ? 'good' : 'danger'}>{log.isUniform ? '合规' : '缺失'}</Badge>,
+              <Badge tone={log.isBadge ? 'good' : 'warn'}>{log.isBadge ? '已佩戴' : '未佩戴'}</Badge>,
+              `${log.confidence.toFixed(2)}%`,
+              log.imageUrl
+            ])}
+          />
+        </Panel>
+
         <Panel title="实时摄像头状态" action={<button className="text-button"><PlayCircle size={16} />播放轮巡</button>}>
           <div className="camera-grid">
             {cameras.map((camera) => (
               <article className="camera-card" key={camera.id}>
-                <img src="/camera-preview.png" alt={`${camera.area}监控预览`} />
+                <img src="/camera-preview.png" alt={`${camera.areaName}监控预览`} />
                 <div className="camera-overlay">
-                  <Badge tone={camera.online ? 'good' : 'danger'}>{camera.online ? '在线' : '离线'}</Badge>
-                  <span>{camera.id}</span>
+                  <Badge tone={camera.status === 'online' ? 'good' : 'danger'}>{camera.status === 'online' ? '在线' : '离线'}</Badge>
+                  <span>{camera.name}</span>
                 </div>
                 <div className="camera-info">
-                  <strong>{camera.area}</strong>
-                  <small>{camera.store} · AI{camera.ai}</small>
+                  <strong>{camera.areaName}</strong>
+                  <small>{getStoreName(camera.storeId)} · {camera.cameraType}</small>
                 </div>
               </article>
             ))}
@@ -174,12 +291,12 @@ function Dashboard({ events, onResolve }) {
           <DataTable
             columns={['时间', '门店', '异常类型', '等级', '责任人', '状态']}
             rows={events.map((event) => [
-              event.time,
-              event.store,
-              event.type,
-              <Badge tone={event.level === '高' ? 'danger' : event.level === '中' ? 'warn' : 'neutral'}>{event.level}</Badge>,
-              event.owner,
-              <Badge tone={event.state === '已处理' ? 'good' : 'warn'}>{event.state}</Badge>
+              getEventTime(event.occurredAt),
+              getStoreName(event.storeId),
+              event.eventType,
+              <Badge tone={getEventLevelTone(event.eventLevel)}>{eventLevelText[event.eventLevel]}</Badge>,
+              getEmployeeName(event.employeeId),
+              <Badge tone={getEventStatusTone(event.status)}>{eventStatusText[event.status]}</Badge>
             ])}
           />
         </Panel>
@@ -189,8 +306,8 @@ function Dashboard({ events, onResolve }) {
         <Panel title="异常复核">
           <div className="event-focus">
             <AlertTriangle size={28} />
-            <h3>{urgent.type}</h3>
-            <p>{urgent.store} · {urgent.time} · {urgent.owner}</p>
+            <h3>{urgent.eventType}</h3>
+            <p>{getStoreName(urgent.storeId)} · {getEventTime(urgent.occurredAt)} · {getEmployeeName(urgent.employeeId)}</p>
             <div className="focus-preview">
               <img src="/camera-preview.png" alt="异常复核画面" />
               <span>AI置信度 91.4%</span>
@@ -272,14 +389,15 @@ function CameraManagement() {
     <FeaturePage title="摄像头管理" summary="监控在线状态、AI策略和巡检区域配置。" actions={['批量校准', '添加摄像头']}>
       <Panel title="摄像头清单">
         <DataTable
-          columns={['编号', '区域', '门店', '在线状态', 'AI策略', '风险']}
+          columns={['ID', '名称', '门店', '区域', '类型', 'RTSP地址', '状态']}
           rows={cameras.map((camera) => [
             camera.id,
-            camera.area,
-            camera.store,
-            <Badge tone={camera.online ? 'good' : 'danger'}>{camera.online ? '在线' : '离线'}</Badge>,
-            camera.ai,
-            <Badge tone={camera.risk === '高' ? 'danger' : camera.risk === '中' ? 'warn' : 'neutral'}>{camera.risk}</Badge>
+            camera.name,
+            getStoreName(camera.storeId),
+            camera.areaName,
+            camera.cameraType,
+            camera.rtspUrl,
+            <Badge tone={camera.status === 'online' ? 'good' : 'danger'}>{camera.status === 'online' ? '在线' : '离线'}</Badge>
           ])}
         />
       </Panel>
@@ -288,18 +406,33 @@ function CameraManagement() {
 }
 
 function EmployeeManagement() {
+  const statusText = {
+    active: '在职',
+    leave: '休假',
+    inactive: '停用'
+  };
+
+  const statusTone = {
+    active: 'good',
+    leave: 'warn',
+    inactive: 'danger'
+  };
+
   return (
     <FeaturePage title="员工管理" summary="追踪员工班次、规范评分和异常关联。" actions={['同步排班', '新增员工']}>
       <Panel title="员工表现">
         <DataTable
-          columns={['姓名', '门店', '岗位', '本月班次', '规范评分', '关联异常']}
+          columns={['ID', '工号', '姓名', '门店', '岗位', '班次', '照片', '工服照', '状态']}
           rows={employees.map((employee) => [
+            employee.id,
+            employee.employeeNo,
             employee.name,
-            employee.store,
-            employee.role,
-            employee.shifts,
-            `${employee.score}`,
-            <Badge tone={employee.events > 2 ? 'danger' : employee.events > 0 ? 'warn' : 'good'}>{employee.events}</Badge>
+            getStoreName(employee.storeId),
+            employee.jobTitle,
+            employee.shiftName,
+            employee.photoUrl,
+            employee.uniformPhotoUrl,
+            <Badge tone={statusTone[employee.status]}>{statusText[employee.status]}</Badge>
           ])}
         />
       </Panel>
@@ -328,11 +461,11 @@ function ExceptionEvents({ events, onResolve }) {
           {events.map((event) => (
             <article className="event-row" key={event.id}>
               <div>
-                <strong>{event.type}</strong>
-                <p>{event.id} · {event.store} · {event.time} · {event.owner}</p>
+                <strong>{event.eventType}</strong>
+                <p>EV-{String(event.id).padStart(6, '0')} · {getStoreName(event.storeId)} · {getEventTime(event.occurredAt)} · {getEmployeeName(event.employeeId)}</p>
               </div>
-              <Badge tone={event.level === '高' ? 'danger' : event.level === '中' ? 'warn' : 'neutral'}>{event.level}</Badge>
-              <Badge tone={event.state === '已处理' ? 'good' : 'warn'}>{event.state}</Badge>
+              <Badge tone={getEventLevelTone(event.eventLevel)}>{eventLevelText[event.eventLevel]}</Badge>
+              <Badge tone={getEventStatusTone(event.status)}>{eventStatusText[event.status]}</Badge>
               <button className="secondary compact" onClick={() => onResolve(event.id)}>处理</button>
             </article>
           ))}
@@ -343,20 +476,34 @@ function ExceptionEvents({ events, onResolve }) {
 }
 
 function DailyReport() {
+  const primaryReport = dailyReports[0];
+
   return (
     <FeaturePage title="每日报告" summary="自动汇总巡检覆盖率、异常趋势和门店改进建议。" actions={['生成今日报告', '发送区域群']}>
-      <div className="report-board">
-        {['晚高峰巡检报告', '门店规范月报', '摄像头离线日报'].map((title, index) => (
-          <Panel title={title} key={title}>
-            <div className="report-card">
-              <FileText size={26} />
-              <strong>{index === 0 ? '2026-06-25' : '最近更新'}</strong>
-              <p>已覆盖核心指标、异常明细、责任人和整改建议。</p>
-              <button className="text-button">打开<ChevronRight size={15} /></button>
-            </div>
-          </Panel>
-        ))}
-      </div>
+      <Panel title="日报汇总">
+        <DataTable
+          columns={['日期', '门店', '总分', '客流', '欢迎语次数', '欢迎语率', '工服率', '异常数']}
+          rows={dailyReports.map((report) => [
+            report.reportDate,
+            getStoreName(report.storeId),
+            report.totalScore,
+            report.customerCount,
+            report.welcomeCount,
+            `${report.welcomeRate.toFixed(2)}%`,
+            `${report.uniformRate.toFixed(2)}%`,
+            <Badge tone={report.abnormalCount > 3 ? 'danger' : report.abnormalCount > 1 ? 'warn' : 'good'}>{report.abnormalCount}</Badge>
+          ])}
+        />
+      </Panel>
+
+      <Panel title="报告内容">
+        <div className="report-card">
+          <FileText size={26} />
+          <strong>{getStoreName(primaryReport.storeId)} · {primaryReport.reportDate} · 总分 {primaryReport.totalScore}</strong>
+          <p>{primaryReport.reportContent}</p>
+          <button className="text-button">打开<ChevronRight size={15} /></button>
+        </div>
+      </Panel>
     </FeaturePage>
   );
 }
@@ -406,7 +553,11 @@ function App() {
 
   const page = useMemo(() => {
     const resolve = (id) => {
-      setEvents((current) => current.map((event) => event.id === id ? { ...event, state: '已处理' } : event));
+      setEvents((current) => current.map((event) => (
+        event.id === id
+          ? { ...event, status: 'resolved', rectifyNote: '已在系统中标记处理完成。' }
+          : event
+      )));
     };
     const pages = {
       首页看板: <Dashboard events={events} onResolve={resolve} />,
